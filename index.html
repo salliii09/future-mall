@@ -14,7 +14,7 @@
 <body><div id="world"></div>
 <div class="hud">
  <div class="top"><div class="brand">FUTURE MALL<small>NEO CITY · 3D WORLD</small></div><div style="display:flex;gap:8px;align-items:center"><div class="pill" id="zone">中央アトリウム</div><button id="editBtn">アバター編集</button></div></div>
- <div class="hint" id="hint">WASD / 矢印キーで移動　｜　スマホは左下のボタン</div>
+ <div class="hint" id="hint">WASD / 矢印キーで移動　｜　エレベーター付近で E キー</div>
  <div class="bottom"><button id="homeBtn">中央広場へ</button><button id="saveBtn">保存</button></div>
  <div class="mobilepad"><button class="up" data-move="forward">▲</button><button class="left" data-move="left">◀</button><button class="down" data-move="back">▼</button><button class="right" data-move="right">▶</button></div>
  <section class="panel hidden" id="creator">
@@ -35,35 +35,35 @@
 <script type="module">
 import * as THREE from 'three';
 const mount=document.querySelector('#world');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x090f22);scene.fog=new THREE.Fog(0x090f22,42,170);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xc8d8e5);scene.fog=new THREE.Fog(0xc8d8e5,100,260);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,400);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0x9bcfff,0x202040,2));
-const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(25,45,18);key.castShadow=true;scene.add(key);
-const pink=new THREE.PointLight(0xff55d8,45,65);pink.position.set(-10,12,-8);scene.add(pink);
-const cyan=new THREE.PointLight(0x38dfff,50,70);cyan.position.set(15,14,10);scene.add(cyan);
+scene.add(new THREE.HemisphereLight(0xffffff,0x7b8792,2.1));
+const key=new THREE.DirectionalLight(0xfff3df,3.2);key.position.set(25,55,18);key.castShadow=true;scene.add(key);
+const fill=new THREE.DirectionalLight(0xd8e9ff,1.1);fill.position.set(-30,22,-25);scene.add(fill);
 const mat=(c,metal=0,rough=.5)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:rough});
-const floorMat=mat(0x18243d,.45,.38),wallMat=mat(0x263653,.35,.4),glass=new THREE.MeshPhysicalMaterial({color:0x68dfff,metalness:.25,roughness:.12,transparent:true,opacity:.22});
+const floorMat=mat(0xc5c9c8,.12,.32),wallMat=mat(0xe5e4df,.08,.55),glass=new THREE.MeshPhysicalMaterial({color:0xb9d9e8,metalness:.05,roughness:.12,transparent:true,opacity:.18});
 function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function cylinder(parent,x,y,z,r1,r2,h,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,32),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
 function glowLine(x,y,z,w,h,d,color){const o=box(scene,x,y,z,w,h,d,mat(color,0.5,.25));o.material.emissive=new THREE.Color(color);o.material.emissiveIntensity=1.5;return o}
 // giant mall floor and atrium
 box(scene,0,-.55,0,130,1,130,floorMat);
-for(let i=-5;i<=5;i++){glowLine(i*10,.02,0,.055,.025,128, i%2?0x24527a:0x3b315f);glowLine(0,.02,i*10,128,.025,.055,0x24527a)}
-// atrium ring balconies
-for(let level=0;level<3;level++){const y=6+level*6;const ring=new THREE.Mesh(new THREE.BoxGeometry(58,.65,58),wallMat);ring.position.set(0,y,0);ring.castShadow=true;scene.add(ring);const hole=new THREE.Mesh(new THREE.BoxGeometry(26,1,26),floorMat);hole.position.set(0,y,0);scene.add(hole);
-for(const [x,z,w,d] of [[0,-28,58,.35],[0,28,58,.35],[-28,0,.35,58],[28,0,.35,58]]){const rail=box(scene,x,y+1,z,w,.22,d,glass);}}
-for(let x of [-27,27])for(let z of [-27,27])box(scene,x,9,z,1,18,1,mat(0x55718d,.7,.25));
-// skylight ribs
-for(let i=-5;i<=5;i++){const beam=box(scene,i*5,20,0,.16,.18,54,mat(0x6eeaff,.8,.2));beam.material.emissive=new THREE.Color(0x1b9dbb);beam.material.emissiveIntensity=.7}
+// 広い吹き抜けを囲む、実際のショッピングモール風の上階回廊
+for(let level=0;level<2;level++){const y=9+level*9;for(const [x,z,w,d] of [[0,-25,58,12],[0,25,58,12],[-25,0,12,38],[25,0,12,38]])box(scene,x,y,z,w,.65,d,wallMat);
+for(const [x,z,w,d] of [[0,-18,58,.22],[0,18,58,.22],[-19,0,.22,38],[19,0,.22,38]])box(scene,x,y+1,z,w,.95,d,glass);
+}
+for(let x of [-27,27])for(let z of [-27,27])box(scene,x,13,z,1,26,1,mat(0x8b969c,.15,.5));
+// 高いガラス屋根と自然光
+for(let i=-5;i<=5;i++){const beam=box(scene,i*5,29,0,.22,.24,58,mat(0x8799a3,.25,.35));}
+box(scene,0,29.2,0,58,.18,58,new THREE.MeshPhysicalMaterial({color:0xd8edf5,roughness:.12,metalness:.05,transparent:true,opacity:.42}));
 // shops around four sides, signs, glowing entrances
-const shopColors=[0xff5cce,0x55eaff,0xffc45c,0x8b7cff,0x69ffbf,0xff7e86];
-for(let side=0;side<4;side++)for(let i=0;i<5;i++){let a=(i-2)*10;let x=side===0?a:side===1?a:side===2?-29:29;let z=side===0?-29:side===1?29:side===2?a:a;const c=shopColors[(i+side)%shopColors.length];box(scene,x,2.2,z,8,4.4,7,mat(0x172a48,.25,.35));const sign=box(scene,x,4.7,z+(side===0?3.56:side===1?-3.56:0),5.8,.5,.12,mat(c,.35,.25));sign.material.emissive=new THREE.Color(c);sign.material.emissiveIntensity=1.4;box(scene,x,1.5,z+(side===0?3.56:side===1?-3.56:0),3,3,.12,glass);}
+const shopColors=[0xc58d61,0x6d9aa8,0xc1a36f,0x8794b0,0x7d9d87,0xb47d83];
+for(let side=0;side<4;side++)for(let i=0;i<5;i++){let a=(i-2)*10;let x=side===0?a:side===1?a:side===2?-29:29;let z=side===0?-29:side===1?29:side===2?a:a;const c=shopColors[(i+side)%shopColors.length];box(scene,x,2.2,z,8,4.4,7,mat(0xddd9d0,.05,.65));const sign=box(scene,x,4.7,z+(side===0?3.56:side===1?-3.56:0),5.8,.38,.12,mat(c,.05,.55));box(scene,x,1.5,z+(side===0?3.56:side===1?-3.56:0),3,3,.12,glass);}
  // decorative indoor trees and benches
 for(let i=0;i<12;i++){const a=i*Math.PI/6;let x=Math.cos(a)*19,z=Math.sin(a)*19;cylinder(scene,x,1.1,z,.28,.38,2.2,mat(0x9c6d50));const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5,1),mat(i%2?0x36c99a:0x317f9b));crown.position.set(x,3,z);scene.add(crown);}
 for(let i=0;i<8;i++){let x=-14+i*4;box(scene,x,.45,8,2.6,.8,1,mat(0x344a69));}
-// central hologram sculpture
-const holo=new THREE.Group();scene.add(holo);cylinder(holo,0,.2,0,3,3,.4,mat(0x172f55,.8,.2));const torus=new THREE.Mesh(new THREE.TorusGeometry(4,.12,12,80),new THREE.MeshStandardMaterial({color:0x5ef4ff,emissive:0x1599c9,emissiveIntensity:2}));torus.rotation.x=Math.PI/2;torus.position.y=5;holo.add(torus);const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(2,2),new THREE.MeshPhysicalMaterial({color:0x7deeff,metalness:.3,roughness:.1,transparent:true,opacity:.72}));orb.position.y=5;holo.add(orb);
+// 中央の水盤と現実的なオブジェ
+const holo=new THREE.Group();scene.add(holo);cylinder(holo,0,.18,0,3.4,3.4,.36,mat(0x8c9698,.15,.28));cylinder(holo,0,.4,0,2.9,2.9,.12,mat(0x7ba9b5,.1,.15));const orb=new THREE.Mesh(new THREE.SphereGeometry(.55,24,16),mat(0xd7e8e9,.15,.2));orb.position.y=1.2;holo.add(orb);
 // avatar rig
 const avatar=new THREE.Group();scene.add(avatar);
 let avatarParts=new THREE.Group();avatar.add(avatarParts);
@@ -92,7 +92,7 @@ avatarParts.position.y=0;
 let config={hair:'long',hairColor:'#33234c',skinColor:'#f3c6a6',eyeColor:'#55c8d8',outfit:'jacket',outfitColor:'#8b55e8',accessory:'none'};
 try{const saved=JSON.parse(localStorage.getItem('futureMallAvatar')||'null');if(saved)config={...config,...saved}}catch{}
 makeAvatar(config);avatar.position.set(0,0,10);
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e')useElevator()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 const move={forward:false,back:false,left:false,right:false};document.querySelectorAll('[data-move]').forEach(b=>{const k=b.dataset.move;const on=e=>{e.preventDefault();move[k]=true},off=e=>{e.preventDefault();move[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
 let yaw=0;let dragging=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX});addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging){yaw-=(e.clientX-lastX)*.005;lastX=e.clientX}});
 function openCreator(v){document.querySelector('#creator').classList.toggle('hidden',!v)}
@@ -103,13 +103,20 @@ loadConfig();
 document.querySelector('#applyBtn').onclick=()=>{readConfig();makeAvatar(config);openCreator(false);document.querySelector('#hint').textContent='アバターを更新したよ！モールを探検しよう。'};
 document.querySelector('#saveBtn').onclick=()=>{readConfig();localStorage.setItem('futureMallAvatar',JSON.stringify(config));document.querySelector('#hint').textContent='アバターをこの端末に保存したよ！'};
 document.querySelector('#homeBtn').onclick=()=>{avatar.position.set(0,0,10);yaw=0};
+// ガラス張りエレベーター（Eキーで次の階へ）
+const lift=new THREE.Group();scene.add(lift);lift.position.set(-22,0,-18);
+const shaftMat=new THREE.MeshPhysicalMaterial({color:0xb9d8e5,transparent:true,opacity:.16,roughness:.12,metalness:.08,side:THREE.DoubleSide});
+box(lift,0,14,0,4.2,28,.35,shaftMat);box(lift,0,14,-2,4.2,28,.35,shaftMat);box(lift,-2,14,-1, .25,28,4,mat(0x87959a,.3,.4));box(lift,2,14,-1,.25,28,4,mat(0x87959a,.3,.4));
+const cabin=new THREE.Group();lift.add(cabin);box(cabin,0,1.8,0,3.5,.22,3.2,mat(0x8d999d,.25,.3));box(cabin,0,3.5,-1.5,3.5,3.4,.12,shaftMat);box(cabin,-1.7,3.5,0,.12,3.4,3,shaftMat);box(cabin,1.7,3.5,0,.12,3.4,3,shaftMat);box(cabin,0,3.5,1.5,1.7,3.4,.1,mat(0x9ba8aa,.25,.3));
+const elevatorLabel=box(lift,0,1.5,2.25,2.2,.8,.12,mat(0x344b58));
+let liftFloor=0,liftTarget=0;function useElevator(){if(Math.hypot(avatar.position.x+22,avatar.position.z+18)<7){liftFloor=(liftFloor+1)%3;liftTarget=[0,9,18][liftFloor];document.querySelector('#hint').textContent=['1階','2階','3階'][liftFloor]+'へ移動中！';}else{document.querySelector('#hint').textContent='エレベーターの近くで E キーを押してね。';}}
 const clock=new THREE.Clock();const v=new THREE.Vector3();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);orb.rotation.y+=dt*.45;torus.rotation.z+=dt*.2;holo.rotation.y+=dt*.12;
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);orb.rotation.y+=dt*.18;holo.rotation.y+=dt*.04;cabin.position.y=THREE.MathUtils.damp(cabin.position.y,liftTarget,1.8,dt);
 let f=(keys.w||keys.arrowup||move.forward?1:0)-(keys.s||keys.arrowdown||move.back?1:0);let side=(keys.d||keys.arrowright||move.right?1:0)-(keys.a||keys.arrowleft||move.left?1:0);
 if(f||side){const dir=new THREE.Vector3(side,0,-f).normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);avatar.position.addScaledVector(dir,dt*8);avatar.rotation.y=Math.atan2(dir.x,dir.z)+Math.PI}
 avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-58,58);avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-58,58);
 const target=new THREE.Vector3(avatar.position.x,2.3,avatar.position.z);const camOffset=new THREE.Vector3(Math.sin(yaw)*9,6,Math.cos(yaw)*9);camera.position.lerp(target.clone().add(camOffset),.08);camera.lookAt(target);
-const d=Math.hypot(avatar.position.x,avatar.position.z);document.querySelector('#zone').textContent=d<13?'中央アトリウム':Math.abs(avatar.position.x)>23||Math.abs(avatar.position.z)>23?'ショップエリア':'モール通路';
+const d=Math.hypot(avatar.position.x,avatar.position.z);document.querySelector('#zone').textContent=Math.hypot(avatar.position.x+22,avatar.position.z+18)<7?'エレベーター':d<13?'中央アトリウム':Math.abs(avatar.position.x)>23||Math.abs(avatar.position.z)>23?'ショップエリア':'モール通路';
 renderer.render(scene,camera)}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
