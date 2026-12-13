@@ -1,122 +1,87 @@
 <!doctype html>
-<html lang="ja">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>FUTURE MALL — 3D WORLD</title>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>FUTURE MALL — 3D WORLD</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Noto+Sans+JP:wght@400;600;800&display=swap');
-:root{--cyan:#65f5ff;--pink:#ff76d5;--ink:#08101f;--glass:rgba(7,16,35,.82)}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080e1c;color:white;font-family:'Noto Sans JP',sans-serif}#world{position:fixed;inset:0}canvas{display:block}
-.hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font:800 19px Orbitron;color:white;letter-spacing:2px;text-shadow:0 0 18px #56eaff}.brand small{display:block;font:600 9px 'Noto Sans JP';letter-spacing:3px;color:#9eb8d9;margin-top:5px}.pill{background:var(--glass);border:1px solid #66eaff70;border-radius:16px;padding:10px 14px;backdrop-filter:blur(14px);font-size:12px}.top button,.panel button,.bottom button{pointer-events:auto;border:1px solid #7defff88;color:white;background:#102743d9;border-radius:12px;padding:10px 13px;font-weight:700;cursor:pointer}.top button:hover,.panel button:hover{background:#1b4868}.hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--glass);border:1px solid #65f5ff55;border-radius:30px;padding:10px 17px;font-size:12px;color:#d7faff}.bottom{position:absolute;right:18px;bottom:18px;display:flex;gap:8px;pointer-events:none}.bottom button{pointer-events:auto}.panel{pointer-events:auto;position:absolute;right:18px;top:86px;width:min(340px,calc(100vw - 36px));max-height:calc(100vh - 160px);overflow:auto;background:var(--glass);border:1px solid #70eaff66;border-radius:20px;padding:18px;backdrop-filter:blur(18px);box-shadow:0 15px 55px #0008}.panel h2{font:600 15px Orbitron;letter-spacing:1px;margin:0 0 6px}.sub{font-size:11px;color:#a9c2df;margin-bottom:16px}.field{margin:13px 0}.field label{display:flex;justify-content:space-between;font-size:12px;color:#d8eaff;margin-bottom:7px}.field select,.field input[type=text]{width:100%;background:#0b1a31;color:white;border:1px solid #4e7c9c;border-radius:10px;padding:10px}.field input[type=color]{width:100%;height:36px;background:#0b1a31;border:1px solid #4e7c9c;border-radius:10px;padding:3px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.primary{background:linear-gradient(100deg,#147e9d,#773a9d)!important;border-color:#8df5ff!important}.notice{font-size:11px;color:#8fefff;line-height:1.6;margin-top:12px}.hidden{display:none!important}.mobilepad{position:absolute;left:18px;bottom:18px;display:none;pointer-events:auto;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,42px);gap:4px}.mobilepad button{background:#0b203dcc;color:white;border:1px solid #65f5ff77;border-radius:10px;font-size:18px}.mobilepad .up{grid-column:2}.mobilepad .left{grid-column:1;grid-row:2}.mobilepad .down{grid-column:2;grid-row:2}.mobilepad .right{grid-column:3;grid-row:2}
-@media(max-width:700px){.brand{font-size:15px}.top{top:10px;left:10px;right:10px}.panel{right:10px;top:68px;width:min(310px,calc(100vw - 20px));max-height:65vh}.hint{bottom:112px;font-size:10px}.bottom{right:10px;bottom:10px}.mobilepad{display:grid}.pill{font-size:10px;padding:8px}}
-</style>
-</head>
-<body><div id="world"></div>
-<div class="hud">
- <div class="top"><div class="brand">FUTURE MALL<small>NEO CITY · 3D WORLD</small></div><div style="display:flex;gap:8px;align-items:center"><div class="pill" id="zone">中央アトリウム</div><button id="editBtn">アバター編集</button></div></div>
- <div class="hint" id="hint">WASD / 矢印キーで移動　｜　エレベーター付近で E キー</div>
- <div class="bottom"><button id="homeBtn">中央広場へ</button><button id="elevatorBtn">エレベーター</button><button id="saveBtn">保存</button></div>
- <div class="mobilepad"><button class="up" data-move="forward">▲</button><button class="left" data-move="left">◀</button><button class="down" data-move="back">▼</button><button class="right" data-move="right">▶</button></div>
- <section class="panel hidden" id="creator">
-  <h2>AVATAR STUDIO</h2><div class="sub">CREATE YOUR OWN 3D CHARACTER</div>
-  <div class="field"><label>キャラクター名</label><input id="charName" type="text" maxlength="14" placeholder="名前を入力"></div>
-  <div class="field"><label>ヘアスタイル</label><select id="hair"><option value="long">ロング</option><option value="bob">ボブ</option><option value="short">ショート</option><option value="ponytail">ポニーテール</option><option value="spiky">ふんわり</option></select></div>
-  <div class="field"><label>髪色</label><input id="hairColor" type="color" value="#33234c"></div>
-  <div class="field"><label>肌の色</label><input id="skinColor" type="color" value="#f3c6a6"></div>
-  <div class="field"><label>目の色</label><input id="eyeColor" type="color" value="#55c8d8"></div>
-  <div class="field"><label>服のスタイル</label><select id="outfit"><option value="jacket">ネオンジャケット</option><option value="hoodie">パーカー</option><option value="dress">ワンピース</option><option value="uniform">スクールスタイル</option></select></div>
-  <div class="field"><label>服の色</label><input id="outfitColor" type="color" value="#8b55e8"></div>
-  <div class="field"><label>アクセサリー</label><select id="accessory"><option value="none">なし</option><option value="headphones">ヘッドホン</option><option value="crown">ミニクラウン</option><option value="glasses">メガネ</option></select></div>
-  <div class="actions"><button class="primary" id="applyBtn">この姿にする</button><button id="closeBtn">閉じる</button></div>
-  <div class="notice">変更すると目の前の3Dキャラクターに反映されるよ。保存すると次回もこの端末で使えるよ。</div>
- </section>
-</div>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#dce7ed;color:#fff;font-family:system-ui,'Noto Sans JP',sans-serif}#world{position:fixed;inset:0}.hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}.brand{font-weight:900;letter-spacing:2px;text-shadow:0 2px 8px #345}.pill,.hint{background:#142b3ddd;border:1px solid #ffffff70;border-radius:18px;padding:9px 13px;font-size:12px}.top button,.bottom button,.mobilepad button{pointer-events:auto;border:1px solid #ffffff88;color:white;background:#234a63e8;border-radius:12px;padding:10px 13px;font-weight:700}.hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);white-space:nowrap}.bottom{position:absolute;right:16px;bottom:16px;display:flex;gap:7px}.bottom button{pointer-events:auto}.mobilepad{position:absolute;left:12px;bottom:12px;display:none;pointer-events:auto;grid-template-columns:repeat(3,44px);gap:4px}.mobilepad button{padding:8px;font-size:18px}.panel{pointer-events:auto;position:absolute;right:14px;top:72px;width:min(310px,calc(100vw - 28px));max-height:70vh;overflow:auto;background:#142b3def;border:1px solid #ffffff70;border-radius:16px;padding:16px}.panel.hidden{display:none}.field{margin:10px 0}.field label{display:block;font-size:12px;margin-bottom:5px}.field input,.field select{width:100%;padding:8px;border-radius:8px}.panel button{margin:5px 4px 0 0}@media(max-width:700px){.mobilepad{display:grid}.hint{bottom:112px;font-size:10px}.top{top:8px;left:8px;right:8px}.brand{font-size:13px}.pill{font-size:10px;padding:7px}}
+</style></head><body><div id="world"></div><div class="hud">
+<div class="top"><div class="brand">FUTURE MALL<br><small>GIANT CIRCULAR SHOPPING CENTER</small></div><div style="display:flex;gap:6px;align-items:center"><div class="pill" id="zone">1F・中央広場</div><button id="editBtn">アバター</button></div></div>
+<div class="hint" id="hint">WASD / 矢印キーで移動・ドラッグで視点変更｜エレベーター前で E</div>
+<div class="bottom"><button id="homeBtn">入口へ</button><button id="elevatorBtn">エレベーターに乗る</button></div>
+<div class="mobilepad"><button style="grid-column:2" data-move="forward">▲</button><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div>
+<section class="panel hidden" id="creator"><b>AVATAR STUDIO</b>
+<div class="field"><label>キャラクター名</label><input id="charName" maxlength="14" placeholder="名前"></div>
+<div class="field"><label>髪色</label><input id="hairColor" type="color" value="#563b50"></div><div class="field"><label>肌の色</label><input id="skinColor" type="color" value="#f3c6a6"></div><div class="field"><label>服の色</label><input id="outfitColor" type="color" value="#6689bd"></div>
+<button id="applyBtn">反映</button><button id="closeBtn">閉じる</button></section></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
-const mount=document.querySelector('#world');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xc8d8e5);scene.fog=new THREE.Fog(0xc8d8e5,100,260);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,400);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x7b8792,2.1));
-const key=new THREE.DirectionalLight(0xfff3df,3.2);key.position.set(25,55,18);key.castShadow=true;scene.add(key);
-const fill=new THREE.DirectionalLight(0xd8e9ff,1.1);fill.position.set(-30,22,-25);scene.add(fill);
-const mat=(c,metal=0,rough=.5)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:rough});
-const floorMat=mat(0xc5c9c8,.12,.32),wallMat=mat(0xe5e4df,.08,.55),glass=new THREE.MeshPhysicalMaterial({color:0xb9d9e8,metalness:.05,roughness:.12,transparent:true,opacity:.18});
-function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
-function cylinder(parent,x,y,z,r1,r2,h,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,32),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
-function glowLine(x,y,z,w,h,d,color){const o=box(scene,x,y,z,w,h,d,mat(color,0.5,.25));o.material.emissive=new THREE.Color(color);o.material.emissiveIntensity=1.5;return o}
-// giant mall floor and atrium
-box(scene,0,-.55,0,130,1,130,floorMat);
-// 広い吹き抜けを囲む、実際のショッピングモール風の上階回廊
-for(let level=0;level<2;level++){const y=9+level*9;for(const [x,z,w,d] of [[0,-25,58,12],[0,25,58,12],[-25,0,12,38],[25,0,12,38]])box(scene,x,y,z,w,.65,d,wallMat);
-for(const [x,z,w,d] of [[0,-18,58,.22],[0,18,58,.22],[-19,0,.22,38],[19,0,.22,38]])box(scene,x,y+1,z,w,.95,d,glass);
+const mount=document.querySelector('#world'),scene=new THREE.Scene();scene.background=new THREE.Color(0xbfd1dc);scene.fog=new THREE.Fog(0xbfd1dc,145,330);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,600),renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x87939b,2));const sun=new THREE.DirectionalLight(0xfff3df,3);sun.position.set(60,100,45);sun.castShadow=true;scene.add(sun);scene.add(new THREE.AmbientLight(0xffffff,.35));
+const mat=(c,m=0,r=.55)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
+const floorMat=mat(0xd5d5d0,.08,.35),wallMat=mat(0xf0eee8,.04,.65),dark=mat(0x53616a,.15,.5),glass=new THREE.MeshPhysicalMaterial({color:0xb8dce9,transparent:true,opacity:.25,roughness:.12,side:THREE.DoubleSide});
+function box(p,x,y,z,w,h,d,m){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
+function cyl(p,x,y,z,rt,rb,h,m,n=64){let o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
+function ring(p,x,y,z,ro,ri,h,m){let o=new THREE.Mesh(new THREE.RingGeometry(ri,ro,128),m);o.rotation.x=-Math.PI/2;o.position.set(x,y,z);p.add(o);return o}
+const R=112,FLOORS=[0,11,22],floorGroups=[];
+for(let level=0;level<3;level++){let y=FLOORS[level],g=new THREE.Group();g.position.y=y;scene.add(g);floorGroups.push(g);
+if(level===0)cyl(g,0,-.45,0,R,0,0.9,floorMat,128);else{let o=new THREE.Mesh(new THREE.RingGeometry(24,R,128),floorMat);o.rotation.x=-Math.PI/2;o.position.y=-.45;o.receiveShadow=true;g.add(o)}
+// circular outer wall with a generous main entrance gap at the front on ground floor
+if(level===0){const wallGeo1=new THREE.CylinderGeometry(R,R,27,128,1,true,0,Math.PI/2-.20);const wallGeo2=new THREE.CylinderGeometry(R,R,27,128,1,true,Math.PI/2+.20,Math.PI*1.5-.20);for(const geo of [wallGeo1,wallGeo2]){let w=new THREE.Mesh(geo,wallMat);w.position.y=13.5;w.castShadow=true;g.add(w)}}
+else{let outer=new THREE.Mesh(new THREE.CylinderGeometry(R,R,27,128,1,true),wallMat);outer.position.y=13.5;g.add(outer)}
+// balustrade around atrium opening on upper floors
+if(level>0){let rail=new THREE.Mesh(new THREE.CylinderGeometry(25,25,1,96,1,true),glass);rail.position.y=1.0;g.add(rail);let rim=new THREE.Mesh(new THREE.TorusGeometry(24.7,.18,8,96),dark);rim.rotation.x=Math.PI/2;rim.position.y=1.55;g.add(rim)}
+// circular skylight and ceiling beams on top
+if(level===2){let roof=new THREE.Mesh(new THREE.CylinderGeometry(R,R,.45,128),glass);roof.position.y=27;g.add(roof);for(let i=0;i<24;i++){let a=i*Math.PI/12;let b=box(g,Math.cos(a)*54,27.35,Math.sin(a)*54,1,.4,108,mat(0xa6b5bc,.25,.35));b.rotation.y=-a}}
 }
-for(let x of [-27,27])for(let z of [-27,27])box(scene,x,13,z,1,26,1,mat(0x8b969c,.15,.5));
-// 高いガラス屋根と自然光
-for(let i=-5;i<=5;i++){const beam=box(scene,i*5,29,0,.22,.24,58,mat(0x8799a3,.25,.35));}
-box(scene,0,29.2,0,58,.18,58,new THREE.MeshPhysicalMaterial({color:0xd8edf5,roughness:.12,metalness:.05,transparent:true,opacity:.42}));
-// shops around four sides, signs, glowing entrances
-const shopColors=[0xc58d61,0x6d9aa8,0xc1a36f,0x8794b0,0x7d9d87,0xb47d83];
-for(let side=0;side<4;side++)for(let i=0;i<5;i++){let a=(i-2)*10;let x=side===0?a:side===1?a:side===2?-29:29;let z=side===0?-29:side===1?29:side===2?a:a;const c=shopColors[(i+side)%shopColors.length];box(scene,x,2.2,z,8,4.4,7,mat(0xddd9d0,.05,.65));const sign=box(scene,x,4.7,z+(side===0?3.56:side===1?-3.56:0),5.8,.38,.12,mat(c,.05,.55));box(scene,x,1.5,z+(side===0?3.56:side===1?-3.56:0),3,3,.12,glass);}
- // decorative indoor trees and benches
-for(let i=0;i<12;i++){const a=i*Math.PI/6;let x=Math.cos(a)*19,z=Math.sin(a)*19;cylinder(scene,x,1.1,z,.28,.38,2.2,mat(0x9c6d50));const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5,1),mat(i%2?0x36c99a:0x317f9b));crown.position.set(x,3,z);scene.add(crown);}
-for(let i=0;i<8;i++){let x=-14+i*4;box(scene,x,.45,8,2.6,.8,1,mat(0x344a69));}
-// 中央の水盤と現実的なオブジェ
-const holo=new THREE.Group();scene.add(holo);cylinder(holo,0,.18,0,3.4,3.4,.36,mat(0x8c9698,.15,.28));cylinder(holo,0,.4,0,2.9,2.9,.12,mat(0x7ba9b5,.1,.15));const orb=new THREE.Mesh(new THREE.SphereGeometry(.55,24,16),mat(0xd7e8e9,.15,.2));orb.position.y=1.2;holo.add(orb);
-// avatar rig
-const avatar=new THREE.Group();scene.add(avatar);
-let avatarParts=new THREE.Group();avatar.add(avatarParts);
-function makeAvatar(cfg={}){avatar.remove(avatarParts);avatarParts=new THREE.Group();avatar.add(avatarParts);
-const skin=mat(cfg.skinColor||'#f3c6a6'),hair=mat(cfg.hairColor||'#33234c'),cloth=mat(cfg.outfitColor||'#8b55e8'),dark=mat(0x20243a),eye=mat(cfg.eyeColor||'#55c8d8');
-const sphere=(x,y,z,sx,sy,sz,m)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;avatarParts.add(o);return o};
-const limb=(x,y,z,r,h,m)=>{const o=new THREE.Mesh(new THREE.CapsuleGeometry(r,h,4,10),m);o.position.set(x,y,z);avatarParts.add(o);return o};
-// legs and shoes
-limb(-.23,.72,0,.16,.75,dark);limb(.23,.72,0,.16,.75,dark);sphere(-.23,.18,.13,.23,.13,.36,dark);sphere(.23,.18,.13,.23,.13,.36,dark);
-// torso and arms
-if(cfg.outfit==='dress'){const dress=new THREE.Mesh(new THREE.ConeGeometry(.65,1.35,8),cloth);dress.position.y=1.75;avatarParts.add(dress)}else{const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.75,5,12),cloth);torso.position.y=1.85;avatarParts.add(torso)}
-limb(-.58,1.82,0,.14,.7,skin);limb(.58,1.82,0,.14,.7,skin);sphere(-.58,1.35,.02,.16,.17,.16,skin);sphere(.58,1.35,.02,.16,.17,.16,skin);
-sphere(0,2.85,0,.53,.62,.48,skin);
-sphere(0,3.22,-.06,.57,.36,.5,hair);
-if(cfg.hair==='long'){sphere(-.43,2.7,-.08,.19,.68,.25,hair);sphere(.43,2.7,-.08,.19,.68,.25,hair)}
-if(cfg.hair==='bob'){sphere(0,2.55,-.13,.58,.38,.48,hair)}
-if(cfg.hair==='ponytail'){sphere(.48,2.85,-.32,.24,.52,.24,hair)}
-if(cfg.hair==='spiky'){for(let i=0;i<7;i++){const p=new THREE.Mesh(new THREE.ConeGeometry(.18,.48,8),hair);p.position.set((i-3)*.14,3.48-Math.abs(i-3)*.045,-.04);p.rotation.z=(i-3)*-.18;avatarParts.add(p)}}
-sphere(-.2,2.9,.43,.075,.09,.045,eye);sphere(.2,2.9,.43,.075,.09,.045,eye);
-sphere(0,2.66,.46,.12,.025,.025,mat(0x9e5266));
-if(cfg.accessory==='headphones'){const band=new THREE.Mesh(new THREE.TorusGeometry(.56,.07,8,32,Math.PI),dark);band.position.set(0,3.02,0);band.rotation.z=Math.PI;avatarParts.add(band);sphere(-.53,2.82,0,.13,.23,.13,mat(0x5deaff));sphere(.53,2.82,0,.13,.23,.13,mat(0x5deaff))}
-if(cfg.accessory==='crown'){for(let i=0;i<5;i++){const p=new THREE.Mesh(new THREE.ConeGeometry(.1,.3,5),mat(0xffd86b,.7,.2));p.position.set((i-2)*.18,3.78,0);avatarParts.add(p)}}
-if(cfg.accessory==='glasses'){for(let x of [-.2,.2]){const r=new THREE.Mesh(new THREE.TorusGeometry(.14,.025,8,24),dark);r.position.set(x,2.9,.48);avatarParts.add(r)}}
-avatarParts.position.y=0;
-}
-let config={hair:'long',hairColor:'#33234c',skinColor:'#f3c6a6',eyeColor:'#55c8d8',outfit:'jacket',outfitColor:'#8b55e8',accessory:'none'};
-try{const saved=JSON.parse(localStorage.getItem('futureMallAvatar')||'null');if(saved)config={...config,...saved}}catch{}
-makeAvatar(config);avatar.position.set(0,0,10);
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e')useElevator()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-const move={forward:false,back:false,left:false,right:false};document.querySelectorAll('[data-move]').forEach(b=>{const k=b.dataset.move;const on=e=>{e.preventDefault();move[k]=true},off=e=>{e.preventDefault();move[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
-let yaw=0;let dragging=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX});addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging){yaw-=(e.clientX-lastX)*.005;lastX=e.clientX}});
-function openCreator(v){document.querySelector('#creator').classList.toggle('hidden',!v)}
-document.querySelector('#editBtn').onclick=()=>openCreator(true);document.querySelector('#closeBtn').onclick=()=>openCreator(false);
-function readConfig(){for(const k of Object.keys(config)){const el=document.getElementById(k);if(el)config[k]=el.value}config.name=document.querySelector('#charName').value||'MY AVATAR';return config}
-function loadConfig(){for(const k of Object.keys(config)){const el=document.getElementById(k);if(el)el.value=config[k]}document.querySelector('#charName').value=config.name||''}
-loadConfig();
-document.querySelector('#applyBtn').onclick=()=>{readConfig();makeAvatar(config);openCreator(false);document.querySelector('#hint').textContent='アバターを更新したよ！モールを探検しよう。'};
-document.querySelector('#saveBtn').onclick=()=>{readConfig();localStorage.setItem('futureMallAvatar',JSON.stringify(config));document.querySelector('#hint').textContent='アバターをこの端末に保存したよ！'};
-document.querySelector('#homeBtn').onclick=()=>{avatar.position.set(0,0,10);yaw=0};
-// ガラス張りエレベーター（Eキーで次の階へ）
-const lift=new THREE.Group();scene.add(lift);lift.position.set(-22,0,-18);
-const shaftMat=new THREE.MeshPhysicalMaterial({color:0xb9d8e5,transparent:true,opacity:.16,roughness:.12,metalness:.08,side:THREE.DoubleSide});
-box(lift,0,14,0,4.2,28,.35,shaftMat);box(lift,0,14,-2,4.2,28,.35,shaftMat);box(lift,-2,14,-1, .25,28,4,mat(0x87959a,.3,.4));box(lift,2,14,-1,.25,28,4,mat(0x87959a,.3,.4));
-const cabin=new THREE.Group();lift.add(cabin);box(cabin,0,1.8,0,3.5,.22,3.2,mat(0x8d999d,.25,.3));box(cabin,0,3.5,-1.5,3.5,3.4,.12,shaftMat);box(cabin,-1.7,3.5,0,.12,3.4,3,shaftMat);box(cabin,1.7,3.5,0,.12,3.4,3,shaftMat);box(cabin,0,3.5,1.5,1.7,3.4,.1,mat(0x9ba8aa,.25,.3));
-const elevatorLabel=box(lift,0,1.5,2.25,2.2,.8,.12,mat(0x344b58));
-let liftFloor=0,liftTarget=0;document.querySelector('#elevatorBtn').onclick=()=>useElevator();function useElevator(){if(Math.hypot(avatar.position.x+22,avatar.position.z+18)<7){liftFloor=(liftFloor+1)%3;liftTarget=[0,9,18][liftFloor];document.querySelector('#hint').textContent=['1階','2階','3階'][liftFloor]+'へ移動中！';}else{document.querySelector('#hint').textContent='エレベーターの近くで E キーを押してね。';}}
-const clock=new THREE.Clock();const v=new THREE.Vector3();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);orb.rotation.y+=dt*.18;holo.rotation.y+=dt*.04;cabin.position.y=THREE.MathUtils.damp(cabin.position.y,liftTarget,1.8,dt);
-let f=(keys.w||keys.arrowup||move.forward?1:0)-(keys.s||keys.arrowdown||move.back?1:0);let side=(keys.d||keys.arrowright||move.right?1:0)-(keys.a||keys.arrowleft||move.left?1:0);
-if(f||side){const dir=new THREE.Vector3(side,0,-f).normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);avatar.position.addScaledVector(dir,dt*8);avatar.rotation.y=Math.atan2(dir.x,dir.z)+Math.PI}
-avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-58,58);avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-58,58);
-const target=new THREE.Vector3(avatar.position.x,2.3,avatar.position.z);const camOffset=new THREE.Vector3(Math.sin(yaw)*9,6,Math.cos(yaw)*9);camera.position.lerp(target.clone().add(camOffset),.08);camera.lookAt(target);
-const d=Math.hypot(avatar.position.x,avatar.position.z);document.querySelector('#zone').textContent=Math.hypot(avatar.position.x+22,avatar.position.z+18)<7?'エレベーター':d<13?'中央アトリウム':Math.abs(avatar.position.x)>23||Math.abs(avatar.position.z)>23?'ショップエリア':'モール通路';
-renderer.render(scene,camera)}
+// Exterior entrance portal: open gap and a large automatic sliding glass door
+box(scene,-8,7,112,1,14,1.2,dark);box(scene,8,7,112,1,14,1.2,dark);box(scene,0,14,112,18,1.2,1.5,mat(0xe5e4df));
+const doorL=box(scene,-4,4.3,111.7,.12,8,.35,glass),doorR=box(scene,4,4.3,111.7,.12,8,.35,glass);box(scene,0,8.6,111.7,8,.25,.4,dark);
+// shop modules: roomy walk-in units around the perimeter, facing the central concourse
+const shopNames=['FASHION','BOOKS','CAFE','SPORTS','BEAUTY','TOYS','MUSIC','HOME','GADGETS','MARKET','FLOWER','GALLERY'];
+const shopMats=[0xc5a28b,0x8daab5,0xbba27e,0x91a38f,0xb68b9d,0x9b9ab9,0x9aa7b0,0xb6a18c,0x879db3,0xa4ae8b,0xc6a1a0,0x9eaaa7];
+const npcs=[];
+function makePerson(parent,x,y,z,shirt=0x6b87b4,scale=1){let p=new THREE.Group();p.position.set(x,y,z);p.scale.setScalar(scale);parent.add(p);let body= new THREE.Mesh(new THREE.CapsuleGeometry(.42,.75,4,8),mat(shirt));body.position.y=1.25;p.add(body);let head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),mat(0xf0c6a7));head.position.y=2.05;p.add(head);let hair=new THREE.Mesh(new THREE.SphereGeometry(.35,16,10),mat(0x493b37));hair.position.set(0,2.22,-.04);p.add(hair);return p}
+for(let level=0;level<3;level++){let g=floorGroups[level],y=0;for(let i=0;i<12;i++){let a=(i/12)*Math.PI*2,rad=82,x=Math.cos(a)*rad,z=Math.sin(a)*rad;let unit=new THREE.Group();unit.position.set(x,0,z);unit.rotation.y=-a+Math.PI/2;g.add(unit);
+let color=mat(shopMats[i],.04,.58);
+// spacious shop floor and back/side walls; front stays open for walking inside
+box(unit,0,.05,0,21,.15,25,mat(0xe4e0d8));box(unit,0,5,-12,21,10,.7,wallMat);box(unit,-10.2,5,0,.6,10,24,wallMat);box(unit,10.2,5,0,.6,10,24,wallMat);
+box(unit,0,9.8,-12,21,.5,.8,color);box(unit,0,8,-11.5,13,1.2,.2,color);
+// shop name board and sign
+box(unit,0,9.1,12.2,12,1.5,.5,color);
+// display windows on both sides of broad central doorway
+box(unit,-6,4,12,.35,7,.35,dark);box(unit,6,4,12,.35,7,.35,dark);box(unit,-3.8,3.7,12,.15,6,.2,glass);box(unit,3.8,3.7,12,.15,6,.2,glass);
+for(let k=0;k<3;k++){box(unit,-5+k*5,1.1,-5,3.5,1.8,2.5,mat(0xb9b7b0));box(unit,-5+k*5,2.2,-5,3.2,.12,2.2,color)}
+// fitting/display racks deeper inside
+for(let k=0;k<3;k++){box(unit,-6+k*6,1.3,-9,2.5,2.4,1.1,dark)}
+makePerson(unit,-2,0,4.5,0x6e8aa4,.95);makePerson(unit,3,0,-2,0xb47e71,.9);
+let label=makePerson(g,x+Math.cos(a)*5,0,z+Math.sin(a)*5,0x748b9b,.9);npcs.push({p:label,base:new THREE.Vector3(x+Math.cos(a)*5,0,z+Math.sin(a)*5),phase:Math.random()*6});
+}}
+// benches, trees, planters around central plaza
+for(let i=0;i<24;i++){let a=i*Math.PI/12,x=Math.cos(a)*34,z=Math.sin(a)*34;cyl(scene,x,.8,z,1.2,1.3,1.6,mat(0x9a765b));let crown=new THREE.Mesh(new THREE.SphereGeometry(2.3,16,12),mat(0x6f987d));crown.position.set(x,3,z);scene.add(crown);box(scene,x+2,.5,z,4,.8,1.4,mat(0x9a9c9a))}
+cyl(scene,0,.25,0,8,8,.5,mat(0x9daeb1));cyl(scene,0,.55,0,6.5,6.5,.12,mat(0x91b7c2,.1,.2));cyl(scene,0,1,0,1.1,1.1,.8,mat(0xdcebed,.15,.2));
+// Avatar
+const avatar=new THREE.Group();scene.add(avatar);let avatarParts=new THREE.Group();avatar.add(avatarParts);
+let config={hairColor:'#563b50',skinColor:'#f3c6a6',outfitColor:'#6689bd',name:'MY AVATAR'};
+try{config={...config,...JSON.parse(localStorage.getItem('futureMallAvatar')||'{}')}}catch{}
+function makeAvatar(){avatar.remove(avatarParts);avatarParts=new THREE.Group();avatar.add(avatarParts);const skin=mat(config.skinColor),hair=mat(config.hairColor),cloth=mat(config.outfitColor);function sph(x,y,z,sx,sy,sz,m){let o=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);avatarParts.add(o)}function limb(x,y,z,r,h,m){let o=new THREE.Mesh(new THREE.CapsuleGeometry(r,h,4,8),m);o.position.set(x,y,z);avatarParts.add(o)}limb(-.22,.65,0,.15,.7,dark);limb(.22,.65,0,.15,.7,dark);limb(0,1.7,0,.4,.65,cloth);limb(-.52,1.7,0,.12,.6,skin);limb(.52,1.7,0,.12,.6,skin);sph(0,2.65,0,.48,.55,.42,skin);sph(0,3.03,-.06,.5,.3,.44,hair);sph(-.18,2.68,.37,.06,.08,.04,mat(0x304b65));sph(.18,2.68,.37,.06,.08,.04,mat(0x304b65))}
+makeAvatar();avatar.position.set(0,0,96);
+// Camera and controls
+let yaw=0,drag=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX});addEventListener('pointerup',()=>drag=false);addEventListener('pointermove',e=>{if(drag){yaw-=(e.clientX-lastX)*.005;lastX=e.clientX}});
+const keys={},move={forward:false,back:false,left:false,right:false};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==='e')useElevator()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-move]').forEach(b=>{let k=b.dataset.move,on=e=>{e.preventDefault();move[k]=true},off=e=>{e.preventDefault();move[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
+document.querySelector('#editBtn').onclick=()=>{document.querySelector('#creator').classList.remove('hidden');document.querySelector('#hairColor').value=config.hairColor;document.querySelector('#skinColor').value=config.skinColor;document.querySelector('#outfitColor').value=config.outfitColor;document.querySelector('#charName').value=config.name||''};
+document.querySelector('#closeBtn').onclick=()=>document.querySelector('#creator').classList.add('hidden');
+document.querySelector('#applyBtn').onclick=()=>{config.hairColor=document.querySelector('#hairColor').value;config.skinColor=document.querySelector('#skinColor').value;config.outfitColor=document.querySelector('#outfitColor').value;config.name=document.querySelector('#charName').value||'MY AVATAR';makeAvatar();localStorage.setItem('futureMallAvatar',JSON.stringify(config));document.querySelector('#creator').classList.add('hidden')};
+document.querySelector('#homeBtn').onclick=()=>{avatar.position.set(0,FLOORS[0],96);yaw=Math.PI};
+let currentFloor=0,inLift=false,liftY=0;const elevator=new THREE.Group();scene.add(elevator);elevator.position.set(0,0,-8);box(elevator,0,1.5,0,9,.3,9,dark);box(elevator,0,6,-4.3,9,9,.25,glass);box(elevator,-4.3,6,0,.25,9,8,glass);box(elevator,4.3,6,0,.25,9,8,glass);box(elevator,-2.25,5,4.25,.12,8,.18,glass);box(elevator,2.25,5,4.25,.12,8,.18,glass);box(elevator,0,9,0,10,.35,10,mat(0xe6e7e3));for(let i=0;i<3;i++){let l=box(scene,0,FLOORS[i]+.15,-14,10,.3,10,mat(0xb7c0c2));box(scene,0,FLOORS[i]+4,-19,10,8,.2,1,mat(0xe4e3df))}
+function useElevator(){let d=Math.hypot(avatar.position.x,avatar.position.z+8);if(!inLift&&d<10){inLift=true;document.querySelector('#hint').textContent='乗車中！Eキー／ボタンで次の階へ';avatar.position.set(0,FLOORS[currentFloor],-8);return}if(inLift){currentFloor=(currentFloor+1)%3;let dest=FLOORS[currentFloor];elevator.position.y=dest;avatar.position.y=dest;document.querySelector('#hint').textContent=(currentFloor+1)+'階に到着！Eで降りる';return}if(inLift){inLift=false;avatar.position.z=-1;}}
+document.querySelector('#elevatorBtn').onclick=useElevator;
+// simple exit/entrance sliding door animation triggered by approach
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);let f=(keys.w||keys.arrowup||move.forward?1:0)-(keys.s||keys.arrowdown||move.back?1:0),s=(keys.d||keys.arrowright||move.right?1:0)-(keys.a||keys.arrowleft||move.left?1:0);if((f||s)&&!inLift){let dir=new THREE.Vector3(s,0,-f).normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);avatar.position.addScaledVector(dir,dt*12);avatar.rotation.y=Math.atan2(dir.x,dir.z)+Math.PI}
+let y=FLOORS[currentFloor];if(!inLift)avatar.position.y=THREE.MathUtils.damp(avatar.position.y,y,8,dt);avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-108,108);avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-108,108);
+let nearDoor=Math.hypot(avatar.position.x,avatar.position.z-112)<18;doorL.position.x=THREE.MathUtils.damp(doorL.position.x,nearDoor?-8:-4,5,dt);doorR.position.x=THREE.MathUtils.damp(doorR.position.x,nearDoor?8:4,5,dt);
+for(let n of npcs){n.p.position.x=n.base.x+Math.sin(clock.elapsedTime*.5+n.phase)*.7;n.p.position.z=n.base.z+Math.cos(clock.elapsedTime*.5+n.phase)*.7}
+let target=new THREE.Vector3(avatar.position.x,avatar.position.y+2.4,avatar.position.z),off=new THREE.Vector3(Math.sin(yaw)*12,7,Math.cos(yaw)*12);camera.position.lerp(target.clone().add(off),.08);camera.lookAt(target);
+let inShop= Math.hypot(avatar.position.x,avatar.position.z)>68;document.querySelector('#zone').textContent=(currentFloor+1)+'F・'+(inLift?'エレベーター':inShop?'ショップエリア':'中央アトリウム');renderer.render(scene,camera)}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
