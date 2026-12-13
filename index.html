@@ -15,7 +15,7 @@
 <div class="hud">
  <div class="top"><div class="brand">FUTURE MALL<small>NEO CITY · 3D WORLD</small></div><div style="display:flex;gap:8px;align-items:center"><div class="pill" id="zone">中央アトリウム</div><button id="editBtn">アバター編集</button></div></div>
  <div class="hint" id="hint">WASD / 矢印キーで移動　｜　エレベーター付近で E キー</div>
- <div class="bottom"><button id="homeBtn">中央広場へ</button><button id="saveBtn">保存</button></div>
+ <div class="bottom"><button id="homeBtn">中央広場へ</button><button id="elevatorBtn">エレベーター</button><button id="saveBtn">保存</button></div>
  <div class="mobilepad"><button class="up" data-move="forward">▲</button><button class="left" data-move="left">◀</button><button class="down" data-move="back">▼</button><button class="right" data-move="right">▶</button></div>
  <section class="panel hidden" id="creator">
   <h2>AVATAR STUDIO</h2><div class="sub">CREATE YOUR OWN 3D CHARACTER</div>
@@ -109,7 +109,7 @@ const shaftMat=new THREE.MeshPhysicalMaterial({color:0xb9d8e5,transparent:true,o
 box(lift,0,14,0,4.2,28,.35,shaftMat);box(lift,0,14,-2,4.2,28,.35,shaftMat);box(lift,-2,14,-1, .25,28,4,mat(0x87959a,.3,.4));box(lift,2,14,-1,.25,28,4,mat(0x87959a,.3,.4));
 const cabin=new THREE.Group();lift.add(cabin);box(cabin,0,1.8,0,3.5,.22,3.2,mat(0x8d999d,.25,.3));box(cabin,0,3.5,-1.5,3.5,3.4,.12,shaftMat);box(cabin,-1.7,3.5,0,.12,3.4,3,shaftMat);box(cabin,1.7,3.5,0,.12,3.4,3,shaftMat);box(cabin,0,3.5,1.5,1.7,3.4,.1,mat(0x9ba8aa,.25,.3));
 const elevatorLabel=box(lift,0,1.5,2.25,2.2,.8,.12,mat(0x344b58));
-let liftFloor=0,liftTarget=0;function useElevator(){if(Math.hypot(avatar.position.x+22,avatar.position.z+18)<7){liftFloor=(liftFloor+1)%3;liftTarget=[0,9,18][liftFloor];document.querySelector('#hint').textContent=['1階','2階','3階'][liftFloor]+'へ移動中！';}else{document.querySelector('#hint').textContent='エレベーターの近くで E キーを押してね。';}}
+let liftFloor=0,liftTarget=0;document.querySelector('#elevatorBtn').onclick=()=>useElevator();function useElevator(){if(Math.hypot(avatar.position.x+22,avatar.position.z+18)<7){liftFloor=(liftFloor+1)%3;liftTarget=[0,9,18][liftFloor];document.querySelector('#hint').textContent=['1階','2階','3階'][liftFloor]+'へ移動中！';}else{document.querySelector('#hint').textContent='エレベーターの近くで E キーを押してね。';}}
 const clock=new THREE.Clock();const v=new THREE.Vector3();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);orb.rotation.y+=dt*.18;holo.rotation.y+=dt*.04;cabin.position.y=THREE.MathUtils.damp(cabin.position.y,liftTarget,1.8,dt);
 let f=(keys.w||keys.arrowup||move.forward?1:0)-(keys.s||keys.arrowdown||move.back?1:0);let side=(keys.d||keys.arrowright||move.right?1:0)-(keys.a||keys.arrowleft||move.left?1:0);
