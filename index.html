@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>FUTURE MALL — 3D WORLD</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Noto+Sans+JP:wght@400;600;800&display=swap');
+:root{--cyan:#65f5ff;--pink:#ff76d5;--ink:#08101f;--glass:rgba(7,16,35,.82)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080e1c;color:white;font-family:'Noto Sans JP',sans-serif}#world{position:fixed;inset:0}canvas{display:block}
+.hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:16px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font:800 19px Orbitron;color:white;letter-spacing:2px;text-shadow:0 0 18px #56eaff}.brand small{display:block;font:600 9px 'Noto Sans JP';letter-spacing:3px;color:#9eb8d9;margin-top:5px}.pill{background:var(--glass);border:1px solid #66eaff70;border-radius:16px;padding:10px 14px;backdrop-filter:blur(14px);font-size:12px}.top button,.panel button,.bottom button{pointer-events:auto;border:1px solid #7defff88;color:white;background:#102743d9;border-radius:12px;padding:10px 13px;font-weight:700;cursor:pointer}.top button:hover,.panel button:hover{background:#1b4868}.hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--glass);border:1px solid #65f5ff55;border-radius:30px;padding:10px 17px;font-size:12px;color:#d7faff}.bottom{position:absolute;right:18px;bottom:18px;display:flex;gap:8px;pointer-events:none}.bottom button{pointer-events:auto}.panel{pointer-events:auto;position:absolute;right:18px;top:86px;width:min(340px,calc(100vw - 36px));max-height:calc(100vh - 160px);overflow:auto;background:var(--glass);border:1px solid #70eaff66;border-radius:20px;padding:18px;backdrop-filter:blur(18px);box-shadow:0 15px 55px #0008}.panel h2{font:600 15px Orbitron;letter-spacing:1px;margin:0 0 6px}.sub{font-size:11px;color:#a9c2df;margin-bottom:16px}.field{margin:13px 0}.field label{display:flex;justify-content:space-between;font-size:12px;color:#d8eaff;margin-bottom:7px}.field select,.field input[type=text]{width:100%;background:#0b1a31;color:white;border:1px solid #4e7c9c;border-radius:10px;padding:10px}.field input[type=color]{width:100%;height:36px;background:#0b1a31;border:1px solid #4e7c9c;border-radius:10px;padding:3px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.primary{background:linear-gradient(100deg,#147e9d,#773a9d)!important;border-color:#8df5ff!important}.notice{font-size:11px;color:#8fefff;line-height:1.6;margin-top:12px}.hidden{display:none!important}.mobilepad{position:absolute;left:18px;bottom:18px;display:none;pointer-events:auto;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,42px);gap:4px}.mobilepad button{background:#0b203dcc;color:white;border:1px solid #65f5ff77;border-radius:10px;font-size:18px}.mobilepad .up{grid-column:2}.mobilepad .left{grid-column:1;grid-row:2}.mobilepad .down{grid-column:2;grid-row:2}.mobilepad .right{grid-column:3;grid-row:2}
+@media(max-width:700px){.brand{font-size:15px}.top{top:10px;left:10px;right:10px}.panel{right:10px;top:68px;width:min(310px,calc(100vw - 20px));max-height:65vh}.hint{bottom:112px;font-size:10px}.bottom{right:10px;bottom:10px}.mobilepad{display:grid}.pill{font-size:10px;padding:8px}}
+</style>
+</head>
+<body><div id="world"></div>
+<div class="hud">
+ <div class="top"><div class="brand">FUTURE MALL<small>NEO CITY · 3D WORLD</small></div><div style="display:flex;gap:8px;align-items:center"><div class="pill" id="zone">中央アトリウム</div><button id="editBtn">アバター編集</button></div></div>
+ <div class="hint" id="hint">WASD / 矢印キーで移動　｜　スマホは左下のボタン</div>
+ <div class="bottom"><button id="homeBtn">中央広場へ</button><button id="saveBtn">保存</button></div>
+ <div class="mobilepad"><button class="up" data-move="forward">▲</button><button class="left" data-move="left">◀</button><button class="down" data-move="back">▼</button><button class="right" data-move="right">▶</button></div>
+ <section class="panel hidden" id="creator">
+  <h2>AVATAR STUDIO</h2><div class="sub">CREATE YOUR OWN 3D CHARACTER</div>
+  <div class="field"><label>キャラクター名</label><input id="charName" type="text" maxlength="14" placeholder="名前を入力"></div>
+  <div class="field"><label>ヘアスタイル</label><select id="hair"><option value="long">ロング</option><option value="bob">ボブ</option><option value="short">ショート</option><option value="ponytail">ポニーテール</option><option value="spiky">ふんわり</option></select></div>
+  <div class="field"><label>髪色</label><input id="hairColor" type="color" value="#33234c"></div>
+  <div class="field"><label>肌の色</label><input id="skinColor" type="color" value="#f3c6a6"></div>
+  <div class="field"><label>目の色</label><input id="eyeColor" type="color" value="#55c8d8"></div>
+  <div class="field"><label>服のスタイル</label><select id="outfit"><option value="jacket">ネオンジャケット</option><option value="hoodie">パーカー</option><option value="dress">ワンピース</option><option value="uniform">スクールスタイル</option></select></div>
+  <div class="field"><label>服の色</label><input id="outfitColor" type="color" value="#8b55e8"></div>
+  <div class="field"><label>アクセサリー</label><select id="accessory"><option value="none">なし</option><option value="headphones">ヘッドホン</option><option value="crown">ミニクラウン</option><option value="glasses">メガネ</option></select></div>
+  <div class="actions"><button class="primary" id="applyBtn">この姿にする</button><button id="closeBtn">閉じる</button></div>
+  <div class="notice">変更すると目の前の3Dキャラクターに反映されるよ。保存すると次回もこの端末で使えるよ。</div>
+ </section>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const mount=document.querySelector('#world');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x090f22);scene.fog=new THREE.Fog(0x090f22,42,170);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,400);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9bcfff,0x202040,2));
+const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(25,45,18);key.castShadow=true;scene.add(key);
+const pink=new THREE.PointLight(0xff55d8,45,65);pink.position.set(-10,12,-8);scene.add(pink);
+const cyan=new THREE.PointLight(0x38dfff,50,70);cyan.position.set(15,14,10);scene.add(cyan);
+const mat=(c,metal=0,rough=.5)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:rough});
+const floorMat=mat(0x18243d,.45,.38),wallMat=mat(0x263653,.35,.4),glass=new THREE.MeshPhysicalMaterial({color:0x68dfff,metalness:.25,roughness:.12,transparent:true,opacity:.22});
+function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function cylinder(parent,x,y,z,r1,r2,h,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,32),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+function glowLine(x,y,z,w,h,d,color){const o=box(scene,x,y,z,w,h,d,mat(color,0.5,.25));o.material.emissive=new THREE.Color(color);o.material.emissiveIntensity=1.5;return o}
+// giant mall floor and atrium
+box(scene,0,-.55,0,130,1,130,floorMat);
+for(let i=-5;i<=5;i++){glowLine(i*10,.02,0,.055,.025,128, i%2?0x24527a:0x3b315f);glowLine(0,.02,i*10,128,.025,.055,0x24527a)}
+// atrium ring balconies
+for(let level=0;level<3;level++){const y=6+level*6;const ring=new THREE.Mesh(new THREE.BoxGeometry(58,.65,58),wallMat);ring.position.set(0,y,0);ring.castShadow=true;scene.add(ring);const hole=new THREE.Mesh(new THREE.BoxGeometry(26,1,26),floorMat);hole.position.set(0,y,0);scene.add(hole);
+for(const [x,z,w,d] of [[0,-28,58,.35],[0,28,58,.35],[-28,0,.35,58],[28,0,.35,58]]){const rail=box(scene,x,y+1,z,w,.22,d,glass);}}
+for(let x of [-27,27])for(let z of [-27,27])box(scene,x,9,z,1,18,1,mat(0x55718d,.7,.25));
+// skylight ribs
+for(let i=-5;i<=5;i++){const beam=box(scene,i*5,20,0,.16,.18,54,mat(0x6eeaff,.8,.2));beam.material.emissive=new THREE.Color(0x1b9dbb);beam.material.emissiveIntensity=.7}
+// shops around four sides, signs, glowing entrances
+const shopColors=[0xff5cce,0x55eaff,0xffc45c,0x8b7cff,0x69ffbf,0xff7e86];
+for(let side=0;side<4;side++)for(let i=0;i<5;i++){let a=(i-2)*10;let x=side===0?a:side===1?a:side===2?-29:29;let z=side===0?-29:side===1?29:side===2?a:a;const c=shopColors[(i+side)%shopColors.length];box(scene,x,2.2,z,8,4.4,7,mat(0x172a48,.25,.35));const sign=box(scene,x,4.7,z+(side===0?3.56:side===1?-3.56:0),5.8,.5,.12,mat(c,.35,.25));sign.material.emissive=new THREE.Color(c);sign.material.emissiveIntensity=1.4;box(scene,x,1.5,z+(side===0?3.56:side===1?-3.56:0),3,3,.12,glass);}
+ // decorative indoor trees and benches
+for(let i=0;i<12;i++){const a=i*Math.PI/6;let x=Math.cos(a)*19,z=Math.sin(a)*19;cylinder(scene,x,1.1,z,.28,.38,2.2,mat(0x9c6d50));const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.5,1),mat(i%2?0x36c99a:0x317f9b));crown.position.set(x,3,z);scene.add(crown);}
+for(let i=0;i<8;i++){let x=-14+i*4;box(scene,x,.45,8,2.6,.8,1,mat(0x344a69));}
+// central hologram sculpture
+const holo=new THREE.Group();scene.add(holo);cylinder(holo,0,.2,0,3,3,.4,mat(0x172f55,.8,.2));const torus=new THREE.Mesh(new THREE.TorusGeometry(4,.12,12,80),new THREE.MeshStandardMaterial({color:0x5ef4ff,emissive:0x1599c9,emissiveIntensity:2}));torus.rotation.x=Math.PI/2;torus.position.y=5;holo.add(torus);const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(2,2),new THREE.MeshPhysicalMaterial({color:0x7deeff,metalness:.3,roughness:.1,transparent:true,opacity:.72}));orb.position.y=5;holo.add(orb);
+// avatar rig
+const avatar=new THREE.Group();scene.add(avatar);
+let avatarParts=new THREE.Group();avatar.add(avatarParts);
+function makeAvatar(cfg={}){avatar.remove(avatarParts);avatarParts=new THREE.Group();avatar.add(avatarParts);
+const skin=mat(cfg.skinColor||'#f3c6a6'),hair=mat(cfg.hairColor||'#33234c'),cloth=mat(cfg.outfitColor||'#8b55e8'),dark=mat(0x20243a),eye=mat(cfg.eyeColor||'#55c8d8');
+const sphere=(x,y,z,sx,sy,sz,m)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,24,18),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;avatarParts.add(o);return o};
+const limb=(x,y,z,r,h,m)=>{const o=new THREE.Mesh(new THREE.CapsuleGeometry(r,h,4,10),m);o.position.set(x,y,z);avatarParts.add(o);return o};
+// legs and shoes
+limb(-.23,.72,0,.16,.75,dark);limb(.23,.72,0,.16,.75,dark);sphere(-.23,.18,.13,.23,.13,.36,dark);sphere(.23,.18,.13,.23,.13,.36,dark);
+// torso and arms
+if(cfg.outfit==='dress'){const dress=new THREE.Mesh(new THREE.ConeGeometry(.65,1.35,8),cloth);dress.position.y=1.75;avatarParts.add(dress)}else{const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.75,5,12),cloth);torso.position.y=1.85;avatarParts.add(torso)}
+limb(-.58,1.82,0,.14,.7,skin);limb(.58,1.82,0,.14,.7,skin);sphere(-.58,1.35,.02,.16,.17,.16,skin);sphere(.58,1.35,.02,.16,.17,.16,skin);
+sphere(0,2.85,0,.53,.62,.48,skin);
+sphere(0,3.22,-.06,.57,.36,.5,hair);
+if(cfg.hair==='long'){sphere(-.43,2.7,-.08,.19,.68,.25,hair);sphere(.43,2.7,-.08,.19,.68,.25,hair)}
+if(cfg.hair==='bob'){sphere(0,2.55,-.13,.58,.38,.48,hair)}
+if(cfg.hair==='ponytail'){sphere(.48,2.85,-.32,.24,.52,.24,hair)}
+if(cfg.hair==='spiky'){for(let i=0;i<7;i++){const p=new THREE.Mesh(new THREE.ConeGeometry(.18,.48,8),hair);p.position.set((i-3)*.14,3.48-Math.abs(i-3)*.045,-.04);p.rotation.z=(i-3)*-.18;avatarParts.add(p)}}
+sphere(-.2,2.9,.43,.075,.09,.045,eye);sphere(.2,2.9,.43,.075,.09,.045,eye);
+sphere(0,2.66,.46,.12,.025,.025,mat(0x9e5266));
+if(cfg.accessory==='headphones'){const band=new THREE.Mesh(new THREE.TorusGeometry(.56,.07,8,32,Math.PI),dark);band.position.set(0,3.02,0);band.rotation.z=Math.PI;avatarParts.add(band);sphere(-.53,2.82,0,.13,.23,.13,mat(0x5deaff));sphere(.53,2.82,0,.13,.23,.13,mat(0x5deaff))}
+if(cfg.accessory==='crown'){for(let i=0;i<5;i++){const p=new THREE.Mesh(new THREE.ConeGeometry(.1,.3,5),mat(0xffd86b,.7,.2));p.position.set((i-2)*.18,3.78,0);avatarParts.add(p)}}
+if(cfg.accessory==='glasses'){for(let x of [-.2,.2]){const r=new THREE.Mesh(new THREE.TorusGeometry(.14,.025,8,24),dark);r.position.set(x,2.9,.48);avatarParts.add(r)}}
+avatarParts.position.y=0;
+}
+let config={hair:'long',hairColor:'#33234c',skinColor:'#f3c6a6',eyeColor:'#55c8d8',outfit:'jacket',outfitColor:'#8b55e8',accessory:'none'};
+try{const saved=JSON.parse(localStorage.getItem('futureMallAvatar')||'null');if(saved)config={...config,...saved}}catch{}
+makeAvatar(config);avatar.position.set(0,0,10);
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const move={forward:false,back:false,left:false,right:false};document.querySelectorAll('[data-move]').forEach(b=>{const k=b.dataset.move;const on=e=>{e.preventDefault();move[k]=true},off=e=>{e.preventDefault();move[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});
+let yaw=0;let dragging=false,lastX=0;renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX});addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging){yaw-=(e.clientX-lastX)*.005;lastX=e.clientX}});
+function openCreator(v){document.querySelector('#creator').classList.toggle('hidden',!v)}
+document.querySelector('#editBtn').onclick=()=>openCreator(true);document.querySelector('#closeBtn').onclick=()=>openCreator(false);
+function readConfig(){for(const k of Object.keys(config)){const el=document.getElementById(k);if(el)config[k]=el.value}config.name=document.querySelector('#charName').value||'MY AVATAR';return config}
+function loadConfig(){for(const k of Object.keys(config)){const el=document.getElementById(k);if(el)el.value=config[k]}document.querySelector('#charName').value=config.name||''}
+loadConfig();
+document.querySelector('#applyBtn').onclick=()=>{readConfig();makeAvatar(config);openCreator(false);document.querySelector('#hint').textContent='アバターを更新したよ！モールを探検しよう。'};
+document.querySelector('#saveBtn').onclick=()=>{readConfig();localStorage.setItem('futureMallAvatar',JSON.stringify(config));document.querySelector('#hint').textContent='アバターをこの端末に保存したよ！'};
+document.querySelector('#homeBtn').onclick=()=>{avatar.position.set(0,0,10);yaw=0};
+const clock=new THREE.Clock();const v=new THREE.Vector3();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);orb.rotation.y+=dt*.45;torus.rotation.z+=dt*.2;holo.rotation.y+=dt*.12;
+let f=(keys.w||keys.arrowup||move.forward?1:0)-(keys.s||keys.arrowdown||move.back?1:0);let side=(keys.d||keys.arrowright||move.right?1:0)-(keys.a||keys.arrowleft||move.left?1:0);
+if(f||side){const dir=new THREE.Vector3(side,0,-f).normalize().applyAxisAngle(new THREE.Vector3(0,1,0),yaw);avatar.position.addScaledVector(dir,dt*8);avatar.rotation.y=Math.atan2(dir.x,dir.z)+Math.PI}
+avatar.position.x=THREE.MathUtils.clamp(avatar.position.x,-58,58);avatar.position.z=THREE.MathUtils.clamp(avatar.position.z,-58,58);
+const target=new THREE.Vector3(avatar.position.x,2.3,avatar.position.z);const camOffset=new THREE.Vector3(Math.sin(yaw)*9,6,Math.cos(yaw)*9);camera.position.lerp(target.clone().add(camOffset),.08);camera.lookAt(target);
+const d=Math.hypot(avatar.position.x,avatar.position.z);document.querySelector('#zone').textContent=d<13?'中央アトリウム':Math.abs(avatar.position.x)>23||Math.abs(avatar.position.z)>23?'ショップエリア':'モール通路';
+renderer.render(scene,camera)}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
